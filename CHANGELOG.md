@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.2 — 2026-12-17
+
+- **Tabby no longer goes silent in every new tab.** Quitting Terminal with sessions open could make macOS open it again with a tabby helper's environment, including the flag that tells tabby's hooks to do nothing. Every tab from then on had no name, summary, color or status. The flag now counts only while the helper that set it runs, apps tabby talks to never get its environment or the session's, and the clean-up after a session waits until a quitting Terminal is gone, so it isn't reopened.
+- **The command that started Claude is never shown as a session's name.** Without a name from tabby, the island and focus mode could show `claude --dangerously-skip-permissions`, the title oh-my-zsh gives the tab. They show the name you gave the session, or its folder, instead.
+- The GitHub Actions that test and release tabby are up to date (checkout 7, setup-node 7, attest-build-provenance 4).
+
 ## 0.6.1 — 2026-11-02
 
 - **Tiling finds your windows again.** Once you've closed a Terminal window that was still running something, Terminal keeps the "terminate running processes?" sheet in its window list (seen on macOS 27), and asking it anything fails. Tabby's scripts stopped there: tiling said "Could not find the terminal windows of your sessions", and jumping to a session, ending one or setting its colors failed for every window listed after it. They now step over it. And when Terminal really can't be asked, tiling says that, instead of saying it found nothing.

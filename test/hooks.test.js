@@ -266,13 +266,35 @@ test('adopted sessions only take over the title once Claude stops drawing it', (
 });
 
 test('hooks stay silent when disabled or internal', () => {
-  process.env.TABBY_INTERNAL = '1';
+  process.env.TABBY_INTERNAL = String(process.pid);
   try {
     assert.equal(hook('SessionStart', { session_id: 'E' }), null);
     assert.equal(S.readSession('E'), null);
   } finally {
     delete process.env.TABBY_INTERNAL;
   }
+});
+
+test('an internal flag left behind by a tabby that has ended does not switch tabby off', () => {
+  try {
+    for (const left of ['1', '99999999', 'x']) {
+      process.env.TABBY_INTERNAL = left;
+      assert.equal(S.isInternal(), false, left);
+    }
+    process.env.TABBY_INTERNAL = '1';
+    as('left', process.pid, () => hook('SessionStart', { session_id: 'LEFT', source: 'startup' }));
+    assert.ok(S.readSession('LEFT'), 'the session is tracked');
+  } finally {
+    delete process.env.TABBY_INTERNAL;
+    S.patchSession('LEFT', { status: 'ended' });
+  }
+});
+
+test('an app that tabby starts gets none of the session\'s or tabby\'s own variables', () => {
+  assert.deepEqual(
+    S.appEnv({ PATH: '/bin', TABBY_INTERNAL: '7', CLAUDECODE: '1', CLAUDE_PROJECT_DIR: '/x', CLAUDE_CODE_MESSAGING_TOKEN: 't', CLAUDE_CONFIG_DIR: '/c', TABBY_HOME: '/t' }),
+    { PATH: '/bin', CLAUDE_CONFIG_DIR: '/c', TABBY_HOME: '/t' }
+  );
 });
 
 // Its own Claude pid (launchd's, alive but no other test's), so no other session counts as its /clear.

@@ -434,10 +434,11 @@ final class SnapshotLoader: @unchecked Sendable {
         )
     }
 
-    /// A tab title that names nothing: Claude's own default, a shell, or Claude's stand-in name.
+    /// A tab title that names nothing: Claude's own default, a shell, Claude's stand-in name, or the
+    /// command that started it (oh-my-zsh titles a tab "claude --dangerously-skip-permissions").
     static func saysNothing(_ title: String, standIn: String?) -> Bool {
         let plain = title.trimmingCharacters(in: .whitespaces).lowercased()
-        if plain.isEmpty || plain == standIn?.lowercased() { return true }
+        if plain.isEmpty || plain == standIn?.lowercased() || plain.hasPrefix("claude -") { return true }
         return ["claude", "claude code", "zsh", "bash", "fish", "sh", "login", "-zsh", "-bash"].contains(plain)
     }
 

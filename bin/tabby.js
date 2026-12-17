@@ -27,7 +27,7 @@ import * as bridge from '../lib/bridge.js';
 import { history, historyReport, resume } from '../lib/history.js';
 import { termsAccepted, acceptTerms, TERMS_SUMMARY } from '../lib/terms.js';
 import { runSetup } from '../lib/setup.js';
-import { setTerminalTabTitles, useTwin, restoreProfile, switchOpenTabs, setBoldColor } from '../lib/terminal-prefs.js';
+import { setTerminalTabTitles, useTwin, restoreProfile, switchOpenTabs, setBoldColor, settled } from '../lib/terminal-prefs.js';
 import { runTicker } from '../lib/ticker.js';
 import * as islandApp from '../lib/island.js';
 import { printDoctor } from '../lib/doctor.js';
@@ -510,8 +510,8 @@ function main() {
       // Background half of the Terminal.app title profiles (see lib/terminal-prefs.js).
       try {
         if (pos[1] === 'all') switchOpenTabs();
-        else if (pos[1] === 'restore') restoreProfile(pos[2]);
-        else if (pos[1] === 'bold') setBoldColor(pos[2], pos[3]);
+        else if (pos[1] === 'restore') settled(pos[2]) && restoreProfile(pos[2]);
+        else if (pos[1] === 'bold') (pos[3] !== 'reset' || settled(pos[2])) && setBoldColor(pos[2], pos[3]);
         else if (pos[1] === 'use') {
           const rec = readSession(pos[2]);
           if (rec && !rec.disabled && useTwin(rec.tty) === 'switched') applySession(readSession(pos[2]), readConfig(), { colors: true, title: true });

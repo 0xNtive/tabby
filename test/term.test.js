@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 process.env.TABBY_NO_TERMINAL_PROFILES = '1';
-const { sequences, detectTerminal, caps, tmuxArgs, envOfPid } = await import('../lib/term.js');
+const { sequences, detectTerminal, caps, tmuxArgs, envOfPid, isLaunchCommand } = await import('../lib/term.js');
 const { targetOf } = await import('../lib/apply.js');
 const { isTwin, useTwin, restoreProfile, twins, SUFFIX } = await import('../lib/terminal-prefs.js');
 const { spawn } = await import('node:child_process');
@@ -84,4 +84,9 @@ test('envOfPid reads the environment, not KEY=val arguments', async () => {
     child.kill();
   }
   assert.deepEqual(envOfPid(0), {});
+});
+
+test('the command that started Claude is not a title', () => {
+  for (const t of ['claude', 'claude --dangerously-skip-permissions', 'claude -c']) assert.ok(isLaunchCommand(t), t);
+  for (const t of ['Claude Tab Colors', 'Fix Invoice Totals', '']) assert.ok(!isLaunchCommand(t), t);
 });

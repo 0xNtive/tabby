@@ -553,6 +553,7 @@ finishedTurn.title = "wildcat"
 check(Announcement.done(finishedTurn).subtitle == "Totals now match the order.", "no project twice")
 check(Announcement.done(finishedTurn).duration > Announcement.info("x").duration, "a second line stays up longer")
 check(SnapshotLoader.saysNothing("wildcat-4f", standIn: "wildcat-4f") && SnapshotLoader.saysNothing("Claude Code", standIn: nil)
+      && SnapshotLoader.saysNothing("claude --dangerously-skip-permissions", standIn: nil)
       && !SnapshotLoader.saysNothing("Fix Invoice Totals", standIn: "wildcat-4f"), "stand-in tab titles are skipped")
 
 // History and Processes read what the CLI prints.
